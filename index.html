@@ -1,219 +1,763 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Study Tool</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Tool - Text Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-<style>
-body{
-background:#0a0a1a;
-color:white;
-font-family:Arial, sans-serif;
-margin:0;
-padding:20px;
-}
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            color: #e0e0ff;
+            padding: 2rem 1rem;
+        }
 
-.container{
-max-width:900px;
-margin:auto;
-}
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
 
-textarea{
-width:100%;
-height:200px;
-background:#111;
-color:white;
-border:1px solid #444;
-padding:10px;
-border-radius:8px;
-}
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
 
-button{
-margin-top:10px;
-padding:12px;
-border:none;
-background:#6c5ce7;
-color:white;
-border-radius:8px;
-cursor:pointer;
-}
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
 
-.card{
-background:#111;
-padding:20px;
-margin-top:20px;
-border-radius:10px;
-}
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            fill: #8b5cf6;
+        }
 
-.option{
-display:block;
-margin:8px 0;
-padding:10px;
-background:#1a1a2e;
-border-radius:6px;
-cursor:pointer;
-}
-</style>
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        /* Card Base */
+        .card {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 50px rgba(139, 92, 246, 0.1);
+        }
+
+        /* Input Section */
+        .input-card {
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: #e0e0ff;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: rgba(96, 165, 250, 0.6);
+        }
+
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        /* Button */
+        .generate-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(139, 92, 246, 0.3);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-badge.blue {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .icon-badge.purple {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        }
+
+        .icon-badge.pink {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+        }
+
+        .summary-text {
+            color: #d1d5db;
+            line-height: 1.8;
+        }
+
+        /* Key Points Card */
+        .keypoints-card {
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        .keypoints-list {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .keypoints-list li {
+            color: #d1d5db;
+            line-height: 2;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Quiz Card */
+        .quiz-card {
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .score-badge.perfect {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .score-badge.good {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .question-container {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .question-container.correct {
+            border: 2px solid rgba(34, 197, 94, 0.5);
+        }
+
+        .question-container.wrong {
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f3f4f6;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-btn {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            color: #e0e0ff;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: #8b5cf6;
+        }
+
+        .option-btn.selected {
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid #8b5cf6;
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid #22c55e;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 1rem;
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4);
+        }
+
+        .retry-btn {
+            flex: 1;
+            padding: 1rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .header-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <h1>AI Study Tool</h1>
+            </div>
+            <p class="subtitle">Transform messy notes into structured learning materials</p>
+        </div>
 
-<div class="container">
+        <!-- Input Section -->
+        <div class="card input-card">
+            <div class="card-header">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2">
+                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <h2 class="card-title">Your Study Notes</h2>
+            </div>
+            
+            <textarea 
+                id="inputText" 
+                placeholder="Paste your messy study notes here... (lecture notes, textbook excerpts, class materials, etc.)"
+            ></textarea>
 
-<h1>AI Study Tool</h1>
-<p>Transform messy notes into structured learning</p>
+            <button class="generate-btn" id="generateBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                </svg>
+                Generate Study Material
+            </button>
+        </div>
 
-<textarea id="input"></textarea>
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <!-- Summary Card -->
+            <div class="card summary-card">
+                <div class="card-header">
+                    <div class="icon-badge blue">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Summary</h2>
+                </div>
+                <p class="summary-text" id="summaryText"></p>
+            </div>
 
-<button onclick="generate()">Generate Study Material</button>
+            <!-- Key Points Card -->
+            <div class="card keypoints-card">
+                <div class="card-header">
+                    <div class="icon-badge purple">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Key Points</h2>
+                </div>
+                <ul class="keypoints-list" id="keypointsList"></ul>
+            </div>
 
-<div id="output"></div>
+            <!-- Quiz Card -->
+            <div class="card quiz-card">
+                <div class="quiz-header">
+                    <div class="card-header" style="margin-bottom: 0;">
+                        <div class="icon-badge pink">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <h2 class="card-title">Knowledge Check</h2>
+                    </div>
+                    <div class="score-badge hidden" id="scoreBadge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                        </svg>
+                        <span id="scoreText"></span>
+                    </div>
+                </div>
+                
+                <div id="quizContainer"></div>
 
-</div>
+                <div class="quiz-actions">
+                    <button class="submit-btn" id="submitBtn">Submit Quiz</button>
+                    <button class="retry-btn hidden" id="retryBtn">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<script>
+    <script>
+        // State
+        let quizData = null;
+        let userAnswers = {};
+        let quizSubmitted = false;
 
-async function generate(){
+        // DOM Elements
+        const inputText = document.getElementById('inputText');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const summaryText = document.getElementById('summaryText');
+        const keypointsList = document.getElementById('keypointsList');
+        const quizContainer = document.getElementById('quizContainer');
+        const submitBtn = document.getElementById('submitBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const scoreBadge = document.getElementById('scoreBadge');
+        const scoreText = document.getElementById('scoreText');
 
-const text = document.getElementById("input").value
+        // Generate Study Material
+        generateBtn.addEventListener('click', async () => {
+            const text = inputText.value.trim();
+            
+            if (!text) {
+                alert('Please paste your study notes first!');
+                return;
+            }
 
-if(!text){
-alert("Paste text first")
-return
-}
+            // Reset state
+            quizData = null;
+            userAnswers = {};
+            quizSubmitted = false;
+            resultsSection.classList.remove('active');
+            scoreBadge.classList.add('hidden');
 
-document.getElementById("output").innerHTML="Generating..."
+            // Show loading
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `
+                <div class="spinner"></div>
+                Generating...
+            `;
 
-try{
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: `You are an advanced educational AI system designed to transform raw text into structured learning material.
 
-const response = await fetch("https://api.anthropic.com/v1/messages",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-model:"claude-sonnet-4-20250514",
-max_tokens:1000,
-messages:[
-{
-role:"user",
-content:`You are an AI study assistant.
+Your task is to process the input text (which may be essays, articles, lecture notes, or paragraphs) and generate a structured output with three sections: Summary, Key Points, and Quiz.
 
-Create:
-1 summary
-3 key points
-3 quiz multiple choice
+RULES:
+- Fully read and understand the entire text before generating output
+- Identify main ideas, supporting details, and key facts
+- Do NOT copy sentences directly; always rewrite in simplified form
+- Prioritize important information based on meaning, not position in text
 
-Text:
+OUTPUT FORMAT:
+
+1. SUMMARY:
+   - Provide 2–4 clear sentences
+   - Must capture the overall meaning of the text
+
+2. KEY POINTS:
+   - Provide 3–6 numbered points
+   - Each point must represent an important idea from the text
+   - Keep each point short and meaningful
+
+3. QUIZ (Multiple Choice Questions):
+   - Generate 3–5 questions
+   - Each question must have 4 options (A, B, C, D)
+   - Only ONE correct answer per question
+   - Include a mix of:
+     * main idea questions
+     * detail-based questions
+     * reasoning questions
+
+Study Notes to Process:
 ${text}
 
-Return JSON:
+Respond ONLY with valid JSON in this exact format (no markdown, no backticks, no preamble):
 {
-"summary":"",
-"keyPoints":[""],
-"quiz":[
-{
-"question":"",
-"options":["A","B","C","D"],
-"correctAnswer":0
-}
-]
+  "summary": "...",
+  "keyPoints": ["...", "...", "..."],
+  "quiz": [
+    {
+      "question": "...",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "correctAnswer": 0
+    }
+  ]
 }`
-}
-]
-})
-})
+                            }
+                        ]
+                    })
+                });
 
-const data = await response.json()
+                const data = await response.json();
+                const responseText = data.content
+                    .filter(item => item.type === 'text')
+                    .map(item => item.text)
+                    .join('');
 
-const result = JSON.parse(
-data.content[0].text
-)
+                const cleanText = responseText.replace(/```json|```/g, '').trim();
+                const parsedData = JSON.parse(cleanText);
 
-render(result)
+                // Display results
+                displayResults(parsedData);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to generate study material. Please try again.');
+            } finally {
+                // Reset button
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                    </svg>
+                    Generate Study Material
+                `;
+            }
+        });
 
-}catch(e){
+        // Display Results
+        function displayResults(data) {
+            quizData = data;
 
-// fallback simple logic
-fallback(text)
+            // Display summary
+            summaryText.textContent = data.summary;
 
-}
+            // Display key points
+            keypointsList.innerHTML = '';
+            data.keyPoints.forEach(point => {
+                const li = document.createElement('li');
+                li.textContent = point;
+                keypointsList.appendChild(li);
+            });
 
-}
+            // Display quiz
+            displayQuiz(data.quiz);
 
-function fallback(text){
+            // Show results
+            resultsSection.classList.add('active');
 
-const sentences = text.split(".")
-const summary = sentences.slice(0,2).join(".")
-const keyPoints = sentences.slice(0,3)
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
 
-const quiz = [
-{
-question:"What is the main topic?",
-options:[
-"First idea",
-"Second idea",
-"Random idea",
-"Unknown"
-],
-correctAnswer:0
-}
-]
+        // Display Quiz
+        function displayQuiz(quiz) {
+            quizContainer.innerHTML = '';
 
-render({summary,keyPoints,quiz})
+            quiz.forEach((q, qIdx) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.id = `question-${qIdx}`;
 
-}
+                const questionText = document.createElement('p');
+                questionText.className = 'question-text';
+                questionText.textContent = `${qIdx + 1}. ${q.question}`;
+                questionDiv.appendChild(questionText);
 
-function render(data){
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
 
-let html = ""
+                q.options.forEach((option, oIdx) => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = 'option-btn';
+                    optionBtn.textContent = option;
+                    optionBtn.dataset.questionIndex = qIdx;
+                    optionBtn.dataset.optionIndex = oIdx;
 
-html+=`
-<div class="card">
-<h2>Summary</h2>
-<p>${data.summary}</p>
-</div>
-`
+                    optionBtn.addEventListener('click', () => {
+                        if (!quizSubmitted) {
+                            selectAnswer(qIdx, oIdx);
+                        }
+                    });
 
-html+=`
-<div class="card">
-<h2>Key Points</h2>
-<ul>
-${data.keyPoints.map(p=>`<li>${p}</li>`).join("")}
-</ul>
-</div>
-`
+                    optionsContainer.appendChild(optionBtn);
+                });
 
-html+=`
-<div class="card">
-<h2>Quiz</h2>
-`
+                questionDiv.appendChild(optionsContainer);
+                quizContainer.appendChild(questionDiv);
+            });
+        }
 
-data.quiz.forEach((q,i)=>{
+        // Select Answer
+        function selectAnswer(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
 
-html+=`<p>${q.question}</p>`
+            // Update UI
+            const questionDiv = document.getElementById(`question-${questionIndex}`);
+            const buttons = questionDiv.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, idx) => {
+                if (idx === optionIndex) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
 
-q.options.forEach((opt,j)=>{
+        // Submit Quiz
+        submitBtn.addEventListener('click', () => {
+            if (!quizData) return;
 
-html+=`
-<label class="option">
-<input type="radio" name="q${i}">
-${opt}
-</label>
-`
+            const totalQuestions = quizData.quiz.length;
+            const answeredCount = Object.keys(userAnswers).length;
 
-})
+            if (answeredCount < totalQuestions) {
+                alert('Please answer all questions before submitting!');
+                return;
+            }
 
-})
+            quizSubmitted = true;
+            let correctCount = 0;
 
-html+=`</div>`
+            quizData.quiz.forEach((q, qIdx) => {
+                const questionDiv = document.getElementById(`question-${qIdx}`);
+                const buttons = questionDiv.querySelectorAll('.option-btn');
+                const userAnswer = userAnswers[qIdx];
+                const correctAnswer = q.correctAnswer;
 
-document.getElementById("output").innerHTML = html
+                // Disable all buttons
+                buttons.forEach(btn => btn.disabled = true);
 
-}
+                // Mark correct and wrong answers
+                buttons.forEach((btn, oIdx) => {
+                    if (oIdx === correctAnswer) {
+                        btn.classList.add('correct');
+                        btn.textContent += ' ✓';
+                    }
+                    if (oIdx === userAnswer && oIdx !== correctAnswer) {
+                        btn.classList.add('wrong');
+                        btn.textContent += ' ✗';
+                    }
+                });
 
-</script>
+                // Mark question container
+                if (userAnswer === correctAnswer) {
+                    questionDiv.classList.add('correct');
+                    correctCount++;
+                } else {
+                    questionDiv.classList.add('wrong');
+                }
+            });
 
+            // Show score
+            scoreText.textContent = `${correctCount}/${totalQuestions}`;
+            scoreBadge.classList.remove('hidden');
+            
+            if (correctCount === totalQuestions) {
+                scoreBadge.classList.add('perfect');
+                scoreBadge.classList.remove('good');
+            } else {
+                scoreBadge.classList.add('good');
+                scoreBadge.classList.remove('perfect');
+            }
+
+            // Switch buttons
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+        });
+
+        // Retry Quiz
+        retryBtn.addEventListener('click', () => {
+            userAnswers = {};
+            quizSubmitted = false;
+
+            // Reset quiz UI
+            quizData.quiz.forEach((q, qIdx) => {
+                const questionDiv = document.getElementById(`question-${qIdx}`);
+                questionDiv.classList.remove('correct', 'wrong');
+                
+                const buttons = questionDiv.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('selected', 'correct', 'wrong');
+                    btn.textContent = btn.textContent.replace(' ✓', '').replace(' ✗', '');
+                });
+            });
+
+            // Hide score
+            scoreBadge.classList.add('hidden');
+
+            // Switch buttons
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+        });
+    </script>
 </body>
 </html>
